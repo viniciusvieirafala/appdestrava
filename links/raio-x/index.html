@@ -308,6 +308,9 @@ const PERFIL = {
      cuidado:'Perfeccionismo trava. Mostre que errar faz parte do treino.'}
 };
 
+/* ================= MODO: ?so=disc | ?so=raio | completo ================= */
+const MODE = (()=>{try{return new URLSearchParams(location.search).get('so')||''}catch(e){return ''}})();
+
 /* ================= ESTADO ================= */
 const st = {nome:'', raio:{}, lugares:[], travou:'', meta:'', disc:Array(QS.length).fill(null), q:0, quando:''};
 ITEMS.forEach(it=>st.raio[it.k]=0);
@@ -320,7 +323,8 @@ function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');setT
 /* ================= TELAS ================= */
 const ORDER=['start','raio','disc','res'];
 function go(id){
-  if(id==='raio'){ st.nome=($('#nome').value||'').trim(); }
+  if(id==='raio'){ st.nome=($('#nome').value||'').trim(); if(MODE==='disc') id='disc'; }
+  if(id==='disc' && MODE==='raio'){ st.travou=$('#travou').value.trim(); st.meta=$('#meta').value.trim(); return finish(); }
   if(id==='disc'){ st.travou=$('#travou').value.trim(); st.meta=$('#meta').value.trim(); st.q=0; renderQ(); }
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
   $('#s-'+id).classList.add('on');
@@ -374,7 +378,7 @@ function pick(k,b){
     else { finish(); }
   },260);
 }
-function prevQ(){ if(st.q>0){st.q--;renderQ();} else go('raio'); }
+function prevQ(){ if(st.q>0){st.q--;renderQ();} else if(MODE==='disc'){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$('#s-start').classList.add('on');setProg('start');} else go('raio'); }
 
 /* ================= RESULTADO ================= */
 function calc(s){
@@ -390,6 +394,7 @@ function calc(s){
   return {cnt,tot,rank,vs,vrank,travas,media};
 }
 function finish(){
+  st.mode=MODE;
   st.quando=new Date().toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
   const list=store('vvf_raiox')||[];
   list.unshift(JSON.parse(JSON.stringify(st))); store('vvf_raiox',list.slice(0,30));
@@ -441,6 +446,20 @@ function showResult(s){
       <dt>Nota média</dt><dd>${r.media.toFixed(1)}/10 de dificuldade · ${r.media>=6?'começar leve, muita segurança':r.media>=3.5?'ritmo normal':'pode acelerar, foco em performance'}</dd>
       <dt>Primeira aula</dt><dd>${r.vrank[0]} · ${V[r.vrank[0]].n}. Peça o vídeo "antes" de 1 min: "Quem sou eu".</dd>
     </dl>`;
+  const m = s.mode||'';
+  const hide=(sel,h)=>{const e=$(sel);(e.closest('.sec')||e).style.display=h?'none':''};
+  hide('#r-hero',m==='raio'); hide('#r-disc',m==='raio');
+  ['#r-vs','#r-travas','#r-plano','#r-falas'].forEach(x=>hide(x,m==='disc'));
+  if(m==='raio'){
+    $('#r-title').innerHTML=`${esc(nome)}, este é o seu <span class="or">Raio-X</span>.`;
+    $('#mentor').innerHTML=`<div class="kicker">Só para o mentor</div><h3>${esc(nome)} · Raio-X</h3><dl>
+      <dt>Nota média</dt><dd>${r.media.toFixed(1)}/10 de dificuldade · ${r.media>=6?'começar leve, muita segurança':r.media>=3.5?'ritmo normal':'pode acelerar, foco em performance'}</dd>
+      <dt>Primeira aula</dt><dd>${r.vrank[0]} · ${V[r.vrank[0]].n}. Peça o vídeo "antes" de 1 min: "Quem sou eu".</dd>
+      <dt>Instrumento</dt><dd>Veja o resultado do DISC que ela mandou no WhatsApp.</dd></dl>`;
+  }
+  if(m==='disc'){
+    $('#mentor').querySelectorAll('dt').forEach(dt=>{ if(/Nota média|Primeira aula/.test(dt.textContent)){ dt.nextElementSibling.remove(); dt.remove(); } });
+  }
   document.querySelectorAll('.screen').forEach(x=>x.classList.remove('on'));
   $('#s-res').classList.add('on'); setProg('res'); window.scrollTo({top:0});
   setTimeout(()=>document.querySelectorAll('#s-res [data-w]').forEach(e=>e.style.width=e.dataset.w+'%'),120);
@@ -450,9 +469,13 @@ let current=null;
 
 function resultText(s){
   const r=calc(s), p1=PERFIL[r.rank[0]], p2=PERFIL[r.rank[1]];
-  let t=`🩻 *RAIO-X DA COMUNICAÇÃO*\n👤 ${s.nome||'—'} · ${s.quando||''}\n\n`;
-  t+=`🎵 *Instrumento:* ${p1.ic} ${p1.nome} (${p1.l}) + ${p2.ic} ${p2.nome} (${p2.l})\n`;
-  t+=`Banda: ${['B','G','X','P'].map(k=>PERFIL[k].nome+' '+Math.round(r.cnt[k]/r.tot*100)+'%').join(' · ')}\n\n`;
+  const m=s.mode||'';
+  let t=`${m==='disc'?'🎵 *MEU INSTRUMENTO NA BANDA (DISC)*':'🩻 *RAIO-X DA COMUNICAÇÃO*'}\n👤 ${s.nome||'—'} · ${s.quando||''}\n\n`;
+  if(m!=='raio'){
+    t+=`🎵 *Instrumento:* ${p1.ic} ${p1.nome} (${p1.l}) + ${p2.ic} ${p2.nome} (${p2.l})\n`;
+    t+=`Banda: ${['B','G','X','P'].map(k=>PERFIL[k].nome+' '+Math.round(r.cnt[k]/r.tot*100)+'%').join(' · ')}\n\n`;
+  }
+  if(m==='disc') return t.trim();
   t+=`📊 *5 Vs (0 a 10):*\n${r.vrank.map(v=>`${v} ${V[v].n}: ${r.vs[v].toFixed(1)}`).join('\n')}\n\n`;
   t+=`🔥 *Maiores travas:*\n${r.travas.map((x,n)=>`${n+1}. ${x.q}: ${s.raio[x.k]}/10`).join('\n')||'—'}\n\n`;
   t+=`📋 *Todas as notas:*\n${ITEMS.map(i=>`${i.q}: ${s.raio[i.k]}`).join('\n')}\n`;
@@ -490,6 +513,18 @@ function renderSaved(){
 function openSaved(n){ const s=(store('vvf_raiox')||[])[n]; if(s) showResult(s); }
 
 renderItems(); renderSaved();
+if(MODE==='disc'){
+  document.title='Qual instrumento você é?';
+  $('#s-start .kicker').textContent='Perfis da Banda · DISC';
+  $('#s-start h1').innerHTML='Qual <span class="or">instrumento</span><br>você é?';
+  $('#s-start .lead').textContent='Descubra seu perfil de comunicação em 12 perguntas.';
+  $('#s-start .pills').innerHTML='<div class="pill">🥁 🎸 🎻 🎹</div><div class="pill">⏱️ 2 minutos</div>';
+  $('#s-start .note').textContent='Não existe resposta certa. No final, toque em "Enviar no WhatsApp" e mande para o Vinicius.';
+}
+if(MODE==='raio'){
+  $('#s-start .pills').innerHTML='<div class="pill">🩻 15 perguntas</div><div class="pill">⏱️ 4 minutos</div>';
+  $('#s-raio .btns .btn:last-child').textContent='Ver meu Raio-X →';
+}
 </script>
 </body>
 </html>
