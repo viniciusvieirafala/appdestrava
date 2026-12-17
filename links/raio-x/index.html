@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Raio-X da Comunicação</title>
+<style>
+:root{
+  --bg:#0d0d10; --bg2:#17171c; --bg3:#202027; --line:#2a2a32;
+  --txt:#f5efe6; --mut:#9a958d; --or:#ff6b1a; --or2:#ffb347;
+  --d:#ff4d4d; --i:#ffc21a; --s:#3ddc97; --c:#4da3ff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--txt);min-height:100vh;
+  font-family:"SF Pro Display",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.4}
+.wrap{max-width:760px;margin:0 auto;padding:28px 16px 80px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;gap:12px}
+.logo{font-weight:900;letter-spacing:.14em;font-size:13px;color:var(--mut)}
+.logo b{color:var(--or)}
+.prog{flex:1;max-width:260px;height:6px;background:var(--bg3);border-radius:9px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--or);transition:width .35s}
+.screen{display:none;animation:in .45s ease}
+.screen.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.kicker{color:var(--or);font-weight:800;letter-spacing:.22em;font-size:12px;text-transform:uppercase;margin-bottom:12px}
+h1{font-size:clamp(38px,8vw,64px);line-height:.98;font-weight:900;letter-spacing:-.03em}
+h2{font-size:clamp(28px,5.5vw,42px);line-height:1.05;font-weight:900;letter-spacing:-.02em}
+h3{font-size:20px;font-weight:800}
+.or{color:var(--or)}
+.lead{color:var(--mut);font-size:19px;margin-top:14px;max-width:34ch}
+.pills{display:flex;gap:10px;flex-wrap:wrap;margin:26px 0}
+.pill{background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:10px 16px;font-weight:700;font-size:15px}
+label.f{display:block;font-weight:700;margin:22px 0 8px}
+input[type=text],textarea{width:100%;background:var(--bg2);border:1px solid var(--line);color:var(--txt);border-radius:14px;
+  padding:15px 16px;font-size:17px;font-family:inherit;outline:none}
+input[type=text]:focus,textarea:focus{border-color:var(--or)}
+textarea{min-height:84px;resize:vertical}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:var(--or);color:#160a02;border:0;border-radius:999px;
+  padding:16px 28px;font-weight:900;font-size:17px;cursor:pointer;font-family:inherit;margin-top:28px;text-decoration:none}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--txt);border:1px solid var(--line)}
+.btn.sm{padding:11px 18px;font-size:14px;margin-top:0}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
+.btns .btn{margin-top:0}
+/* sliders */
+.item{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:18px 18px 14px;margin-top:12px}
+.item .q{display:flex;justify-content:space-between;gap:14px;align-items:flex-start}
+.item .q b{font-size:17px}
+.item .q small{display:block;color:var(--mut);font-weight:500;font-size:13px;margin-top:3px}
+.val{flex:none;min-width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-weight:900;font-size:22px;background:var(--bg3)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:8px;border-radius:9px;margin:16px 0 6px;
+  background:linear-gradient(90deg,var(--s),var(--i),var(--d));outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:#fff;border:4px solid var(--or);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:4px solid var(--or);cursor:pointer}
+.scale{display:flex;justify-content:space-between;color:var(--mut);font-size:12px}
+.group{margin-top:30px;color:var(--mut);font-weight:800;font-size:13px;letter-spacing:.16em;text-transform:uppercase}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{background:var(--bg2);border:1px solid var(--line);color:var(--txt);border-radius:999px;padding:10px 15px;font-size:15px;cursor:pointer;font-family:inherit;font-weight:600}
+.chip.on{background:var(--or);border-color:var(--or);color:#160a02}
+/* disc */
+.qcount{color:var(--mut);font-weight:700;margin-bottom:10px}
+.opts{display:flex;flex-direction:column;gap:10px;margin-top:24px}
+.opt{text-align:left;background:var(--bg2);border:1px solid var(--line);color:var(--txt);border-radius:16px;padding:18px;font-size:17px;
+  cursor:pointer;font-family:inherit;font-weight:600;transition:all .15s}
+.opt:hover{border-color:var(--or);transform:translateX(4px)}
+.opt.on{background:var(--or);border-color:var(--or);color:#160a02}
+.back{background:none;border:0;color:var(--mut);font-family:inherit;font-size:15px;cursor:pointer;margin-top:22px;font-weight:700}
+/* resultado */
+.hero{background:var(--bg2);border:1px solid var(--line);border-radius:26px;padding:28px 22px;margin-top:22px;position:relative;overflow:hidden}
+.hero .ic{font-size:72px;line-height:1}
+.hero .tag{display:inline-block;font-weight:900;letter-spacing:.14em;font-size:12px;padding:6px 10px;border-radius:8px;margin-top:12px;color:#111}
+.hero p{color:var(--mut);margin-top:10px;font-size:17px}
+.bars{margin-top:18px;display:flex;flex-direction:column;gap:10px}
+.barrow{display:grid;grid-template-columns:110px 1fr 46px;gap:10px;align-items:center;font-weight:700;font-size:15px}
+.track{height:14px;background:var(--bg3);border-radius:9px;overflow:hidden}
+.track i{display:block;height:100%;border-radius:9px;width:0;transition:width 1s ease}
+.barrow em{font-style:normal;color:var(--mut);text-align:right}
+.sec{margin-top:40px}
+.vcards{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.vc{display:grid;grid-template-columns:54px 1fr auto;gap:14px;align-items:center;background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:16px}
+.vc .t{font-size:24px;font-weight:900;color:var(--or)}
+.vc b{display:block}
+.vc small{color:var(--mut)}
+.vc .sc{font-weight:900;font-size:20px}
+.travas{counter-reset:t;display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.trava{background:var(--bg2);border:1px solid var(--line);border-left:5px solid var(--or);border-radius:14px;padding:14px 16px}
+.trava b{display:block}
+.trava small{color:var(--mut)}
+.weeks{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
+.wk{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:16px}
+.wk .s{color:var(--or);font-weight:900;font-size:12px;letter-spacing:.18em}
+.wk b{display:block;margin-top:6px}
+.wk small{color:var(--mut)}
+.box{background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:14px}
+.box p{color:var(--mut);margin-top:6px}
+.mentor{border:2px dashed var(--or);border-radius:22px;padding:20px;margin-top:16px;display:none}
+.mentor.on{display:block}
+.mentor dl{display:grid;grid-template-columns:150px 1fr;gap:10px 14px;margin-top:12px}
+.mentor dt{color:var(--or);font-weight:800}
+.mentor dd{color:var(--txt)}
+.lock{display:flex;gap:8px;margin-top:12px;max-width:340px}
+.lock input{flex:1}
+.saved{margin-top:30px}
+.saved a{display:flex;justify-content:space-between;background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:8px;color:var(--txt);text-decoration:none;font-weight:600}
+.saved a small{color:var(--mut)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(80px);background:var(--or);color:#160a02;font-weight:800;
+  padding:12px 20px;border-radius:999px;transition:transform .3s;z-index:9}
+.toast.on{transform:translateX(-50%) translateY(0)}
+.note{color:var(--mut);font-size:13px;margin-top:12px}
+@media (max-width:560px){
+  .weeks{grid-template-columns:1fr}
+  .mentor dl{grid-template-columns:1fr}
+  .barrow{grid-template-columns:92px 1fr 40px}
+}
+@media print{
+  body{background:#fff;color:#111}
+  .btns,.btn,.top .prog,.lock,.back,.saved{display:none!important}
+  .hero,.vc,.trava,.wk,.box,.item{background:#f6f6f6;border-color:#ddd}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="logo">RAIO-X · <b>VINICIUS VIEIRA FALA</b></div>
+    <div class="prog"><i id="prog"></i></div>
+  </div>
+
+  <!-- INICIO -->
+  <section class="screen on" id="s-start">
+    <div class="kicker">Mentoria de Comunicação</div>
+    <h1>Raio-X da<br><span class="or">Comunicação</span></h1>
+    <p class="lead">Descubra seu instrumento na banda e o que trava a sua fala.</p>
+    <div class="pills">
+      <div class="pill">🩻 Parte 1 · Raio-X</div>
+      <div class="pill">🎸 Parte 2 · Seu instrumento</div>
+      <div class="pill">⏱️ 6 minutos</div>
+    </div>
+    <label class="f" for="nome">Seu nome</label>
+    <input type="text" id="nome" placeholder="Como você gosta de ser chamada(o)?" autocomplete="off">
+    <p class="note">Não existe resposta certa. Responda pensando em como você é hoje.</p>
+    <button class="btn" onclick="go('raio')">Começar →</button>
+    <div class="saved" id="saved"></div>
+  </section>
+
+  <!-- RAIO-X -->
+  <section class="screen" id="s-raio">
+    <div class="kicker">Parte 1 · Raio-X</div>
+    <h2>Quanto isso te <span class="or">atrapalha</span> hoje?</h2>
+    <p class="lead">0 = nada &nbsp;·&nbsp; 10 = muito</p>
+    <div id="items"></div>
+
+    <div class="group">Onde você mais precisa falar?</div>
+    <div class="chips" id="lugares"></div>
+
+    <label class="f" for="travou">Me conta uma vez que você travou</label>
+    <textarea id="travou" placeholder="Onde foi, o que aconteceu, o que sentiu…"></textarea>
+
+    <label class="f" for="meta">Daqui a 90 dias, como você quer estar falando?</label>
+    <textarea id="meta" placeholder="Ex.: apresentar no trabalho sem tremer a voz"></textarea>
+
+    <div class="btns">
+      <button class="btn ghost" onclick="go('start')">← Voltar</button>
+      <button class="btn" onclick="go('disc')">Próximo: seu instrumento →</button>
+    </div>
+  </section>
+
+  <!-- DISC -->
+  <section class="screen" id="s-disc">
+    <div class="kicker">Parte 2 · Perfis da Banda</div>
+    <div class="qcount" id="qcount"></div>
+    <h2 id="qtext"></h2>
+    <div class="opts" id="opts"></div>
+    <button class="back" onclick="prevQ()">← voltar</button>
+  </section>
+
+  <!-- RESULTADO -->
+  <section class="screen" id="s-res">
+    <div class="kicker">Seu resultado</div>
+    <h2 id="r-title"></h2>
+
+    <div class="hero" id="r-hero"></div>
+
+    <div class="sec">
+      <div class="kicker">Sua banda por dentro</div>
+      <div class="bars" id="r-disc"></div>
+    </div>
+
+    <div class="sec">
+      <div class="kicker">Raio-X pelos 5 Vs</div>
+      <h3>Onde está a trava</h3>
+      <div class="vcards" id="r-vs"></div>
+    </div>
+
+    <div class="sec">
+      <div class="kicker">Suas 3 maiores travas</div>
+      <div class="travas" id="r-travas"></div>
+    </div>
+
+    <div class="sec">
+      <div class="kicker">Plano sugerido</div>
+      <h3>4 semanas para destravar</h3>
+      <div class="weeks" id="r-plano"></div>
+    </div>
+
+    <div class="sec" id="r-falas"></div>
+
+    <div class="btns">
+      <button class="btn" onclick="sendWhats()">💬 Enviar no WhatsApp</button>
+      <button class="btn ghost" onclick="copyRes()">📋 Copiar</button>
+      <button class="btn ghost" onclick="window.print()">🖨️ PDF</button>
+      <button class="btn ghost" onclick="restart()">↺ Novo teste</button>
+    </div>
+
+    <div class="sec">
+      <button class="btn ghost sm" onclick="toggleLock()">🔒 Área do mentor</button>
+      <div id="lockbox" style="display:none">
+        <div class="lock">
+          <input type="text" id="pin" placeholder="Código" autocomplete="off">
+          <button class="btn sm" onclick="unlock()">Abrir</button>
+        </div>
+      </div>
+      <div class="mentor" id="mentor"></div>
+    </div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= DADOS ================= */
+const V = {
+  V1:{t:'V1',n:'Vá com medo, mas vá preparada(o)',s:'medo e ansiedade'},
+  V2:{t:'V2',n:'Vergonha não leva a nada',s:'timidez e julgamento'},
+  V3:{t:'V3',n:'Você é alguma coisa',s:'corpo, voz e olhar'},
+  V4:{t:'V4',n:'Você não é a última bolacha do pacote',s:'escuta e conexão'},
+  V5:{t:'V5',n:'Venda sua imagem',s:'clareza e persuasão'}
+};
+const ITEMS = [
+  {k:'medo',     g:'Emoção',  q:'Medo ou ansiedade antes de falar', h:'o coração acelera só de pensar', v:'V1', tec:'Respiração Bexiga'},
+  {k:'corpo',    g:'Emoção',  q:'O corpo trava na hora', h:'mão treme, voz falha, fica vermelha(o)', v:'V1', tec:'Ciclo da Comunicação'},
+  {k:'julg',     g:'Emoção',  q:'Medo do que vão pensar de mim', h:'medo de errar na frente dos outros', v:'V2', tec:'Julgamento é Espelho'},
+  {k:'expor',    g:'Emoção',  q:'Vergonha de me expor', h:'gravar vídeo, levantar a mão, pedir algo', v:'V2', tec:'Desafio 21 Nãos'},
+  {k:'olhar',    g:'Corpo e voz', q:'Contato visual', h:'olhar nos olhos de quem escuta', v:'V3', tec:'Regra 55-38-7'},
+  {k:'voz',      g:'Corpo e voz', q:'Minha voz', h:'baixa, rápida demais ou sem firmeza', v:'V3', tec:'Volante da Voz'},
+  {k:'vicios',   g:'Corpo e voz', q:'Vícios de linguagem', h:'"é…", "tipo", "né", "então"', v:'V3', tec:'Faxina Verbal + Pausa de Ouro'},
+  {k:'postura',  g:'Corpo e voz', q:'Postura e mãos', h:'não sei onde pôr as mãos nem como ficar', v:'V3', tec:'Regra 55-38-7'},
+  {k:'conexao',  g:'Conexão', q:'Prender a atenção de quem ouve', h:'sinto que as pessoas se distraem', v:'V4', tec:'Espelho de Rapport'},
+  {k:'escuta',   g:'Conexão', q:'Escutar sem interromper', h:'já penso na resposta antes do outro terminar', v:'V4', tec:'Escuta 3x'},
+  {k:'emocao',   g:'Conexão', q:'Controlar a emoção em conversas difíceis', h:'choro, travo ou explodo', v:'V4', tec:'Termômetro Emocional'},
+  {k:'entender', g:'Clareza', q:'Sinto que não me entendem', h:'explico e a pessoa fica com dúvida', v:'V5', tec:'Teste da Avó'},
+  {k:'organizar',g:'Clareza', q:'Organizar as ideias', h:'dou voltas, não vou direto ao ponto', v:'V5', tec:'Regra 1-3-1'},
+  {k:'branco',   g:'Clareza', q:'Dá branco', h:'esqueço tudo no meio da fala', v:'V5', tec:'Kit Anti-Branco'},
+  {k:'improviso',g:'Clareza', q:'Improviso e perguntas inesperadas', h:'travo quando me pegam de surpresa', v:'V5', tec:'Método PARA'}
+];
+const LUGARES = ['Trabalho e reuniões','Faculdade e apresentações','Igreja','Vídeos e redes sociais','Entrevista de emprego','Vendas e atendimento','Família e relacionamentos','Palco e eventos'];
+
+/* B=Bateria(D) G=Guitarra(I) X=Baixo(S) P=Piano(C) */
+const QS = [
+  ['Quando preciso apresentar algo, eu…', {B:'vou direto ao ponto',G:'conto histórias e animo a turma',X:'prefiro falar para poucos, com calma',P:'levo tudo anotado, nos detalhes'}],
+  ['Numa reunião ou grupo, eu…', {B:'assumo e divido as tarefas',G:'puxo conversa e animo todo mundo',X:'escuto mais do que falo',P:'observo e analiso antes de opinar'}],
+  ['O que mais me irrita numa conversa:', {B:'enrolação',G:'tédio',X:'grosseria e briga',P:'informação errada'}],
+  ['Meus amigos me procuram pela minha…', {B:'atitude',G:'alegria',X:'lealdade',P:'inteligência'}],
+  ['Numa discussão, eu…', {B:'defendo minha ideia com força',G:'tento convencer com simpatia',X:'cedo para manter a paz',P:'uso fatos e argumentos'}],
+  ['Eu decido…', {B:'rápido',G:'pelo que sinto',X:'depois de ouvir os outros',P:'depois de analisar tudo'}],
+  ['Meu maior medo ao falar:', {B:'perder o controle da situação',G:'ser ignorada(o) ou não agradar',X:'alguém discordar de mim em público',P:'errar uma informação'}],
+  ['Quando recebo uma crítica…', {B:'rebato na hora',G:'fico chateada(o), mas passa rápido',X:'guardo para mim',P:'analiso se tem lógica'}],
+  ['Minhas mensagens no WhatsApp são…', {B:'curtas e diretas',G:'cheias de emoji e áudio',X:'gentis e cuidadosas',P:'longas, organizadas e completas'}],
+  ['Meu ritmo de fala é…', {B:'rápido e firme',G:'rápido e animado',X:'calmo e pausado',P:'medido e exato'}],
+  ['No fim de semana, prefiro…', {B:'um desafio novo',G:'uma festa com amigos',X:'ficar com quem eu amo',P:'um hobby que exige foco'}],
+  ['Numa banda, eu seria…', {B:'quem lidera e dita o ritmo',G:'o vocalista',X:'quem segura a base',P:'quem faz os arranjos'}]
+];
+const ORDERS = [['B','G','X','P'],['G','P','B','X'],['X','B','P','G'],['P','X','G','B']];
+
+const PERFIL = {
+  B:{nome:'Bateria',l:'D',disc:'Dominância',ic:'🥁',cor:'var(--d)',
+     frase:'Você dita o ritmo. Decide rápido, fala direto e gosta de desafio.',
+     forca:'Objetividade, firmeza e coragem para decidir.',
+     treinar:'Suavizar o tom, escutar até o fim e mostrar empatia antes de cobrar.',
+     comoFalar:'Vá direto ao ponto. Traga meta e resultado. Não enrole.',
+     medo:'Perder o controle.',
+     aula:'Desafios com cronômetro e meta. Feedback direto, sem rodeio. Dê a ela(e) a escolha do próximo passo.',
+     cuidado:'Pode parecer grossa(o) ou apressada(o) sem perceber.'},
+  G:{nome:'Guitarra',l:'I',disc:'Influência',ic:'🎸',cor:'var(--i)',
+     frase:'Você brilha no palco. Anima, conecta e conta histórias.',
+     forca:'Energia, carisma e facilidade de criar conexão.',
+     treinar:'Foco, estrutura (1-3-1), falar menos e escutar mais.',
+     comoFalar:'Dê espaço para falar. Elogie antes de corrigir. Use energia e histórias.',
+     medo:'Ser ignorada(o) ou rejeitada(o).',
+     aula:'Dinâmica, vídeos e desafios divertidos. Elogio primeiro, ajuste depois. Cobre constância.',
+     cuidado:'Perde o fio, fala demais e larga o treino quando fica chato.'},
+  X:{nome:'Baixo',l:'S',disc:'Estabilidade',ic:'🎻',cor:'var(--s)',
+     frase:'Você segura a base. Calma, leal e ótima ouvinte.',
+     forca:'Acolhimento, escuta e confiança de quem ouve.',
+     treinar:'Volume, firmeza, se posicionar e falar para mais gente.',
+     comoFalar:'Fale com calma. Explique o porquê. Dê tempo e segurança.',
+     medo:'Mudança brusca e conflito.',
+     aula:'Passo a passo, exposição gradual (1 pessoa → grupo → vídeo). Avise antes de mudar algo.',
+     cuidado:'Nunca expor ou pressionar na frente dos outros. Ela(e) concorda para evitar conflito.'},
+  P:{nome:'Piano',l:'C',disc:'Conformidade',ic:'🎹',cor:'var(--c)',
+     frase:'Você é precisa(o). Prepara tudo e segue a partitura.',
+     forca:'Clareza, preparo e credibilidade.',
+     treinar:'Espontaneidade, emoção, improviso e aceitar o erro.',
+     comoFalar:'Traga dados e passo a passo. Seja exato. Não pressione.',
+     medo:'Errar ou ser criticada(o).',
+     aula:'Roteiro claro, explique o porquê de cada técnica. Treine improviso aos poucos, com rede de segurança.',
+     cuidado:'Perfeccionismo trava. Mostre que errar faz parte do treino.'}
+};
+
+/* ================= ESTADO ================= */
+const st = {nome:'', raio:{}, lugares:[], travou:'', meta:'', disc:Array(QS.length).fill(null), q:0, quando:''};
+ITEMS.forEach(it=>st.raio[it.k]=0);
+
+const $ = s=>document.querySelector(s);
+function store(k,v){try{ if(v===undefined) return JSON.parse(localStorage.getItem(k)||'null'); localStorage.setItem(k,JSON.stringify(v)); }catch(e){ return null; }}
+function esc(s){return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2200)}
+
+/* ================= TELAS ================= */
+const ORDER=['start','raio','disc','res'];
+function go(id){
+  if(id==='raio'){ st.nome=($('#nome').value||'').trim(); }
+  if(id==='disc'){ st.travou=$('#travou').value.trim(); st.meta=$('#meta').value.trim(); st.q=0; renderQ(); }
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  $('#s-'+id).classList.add('on');
+  setProg(id);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function setProg(id){
+  let p = {start:0,raio:25,disc:50,res:100}[id];
+  if(id==='disc') p = 50 + Math.round(st.q/QS.length*50);
+  $('#prog').style.width=p+'%';
+}
+
+/* raio-x */
+function renderItems(){
+  let html='', last='';
+  ITEMS.forEach(it=>{
+    if(it.g!==last){ html+=`<div class="group">${it.g}</div>`; last=it.g; }
+    html+=`<div class="item"><div class="q"><div><b>${it.q}</b><small>${it.h}</small></div><div class="val" id="v-${it.k}">0</div></div>
+      <input type="range" min="0" max="10" step="1" value="${st.raio[it.k]}" aria-label="${esc(it.q)}" oninput="setRaio('${it.k}',this.value)">
+      <div class="scale"><span>nada</span><span>muito</span></div></div>`;
+  });
+  $('#items').innerHTML=html;
+  ITEMS.forEach(it=>paintVal(it.k));
+  $('#lugares').innerHTML = LUGARES.map((l,n)=>`<button class="chip" data-n="${n}" onclick="toggleLugar(this)">${l}</button>`).join('');
+}
+function setRaio(k,v){ st.raio[k]=+v; paintVal(k); }
+function paintVal(k){
+  const v=st.raio[k], e=$('#v-'+k); e.textContent=v;
+  e.style.background = v>=7?'var(--d)':v>=4?'var(--i)':'var(--bg3)';
+  e.style.color = v>=4?'#160a02':'var(--txt)';
+}
+function toggleLugar(b){
+  b.classList.toggle('on');
+  const l=LUGARES[+b.dataset.n];
+  st.lugares = b.classList.contains('on') ? [...st.lugares,l] : st.lugares.filter(x=>x!==l);
+}
+
+/* disc */
+function renderQ(){
+  const [txt,opts]=QS[st.q], ord=ORDERS[st.q%4];
+  $('#qcount').textContent=`Pergunta ${st.q+1} de ${QS.length}`;
+  $('#qtext').textContent=txt;
+  $('#opts').innerHTML = ord.map(k=>`<button class="opt ${st.disc[st.q]===k?'on':''}" onclick="pick('${k}',this)">${opts[k]}</button>`).join('');
+  setProg('disc');
+}
+function pick(k,b){
+  st.disc[st.q]=k;
+  document.querySelectorAll('.opt').forEach(o=>o.classList.remove('on')); b.classList.add('on');
+  setTimeout(()=>{
+    if(st.q<QS.length-1){ st.q++; renderQ(); }
+    else { finish(); }
+  },260);
+}
+function prevQ(){ if(st.q>0){st.q--;renderQ();} else go('raio'); }
+
+/* ================= RESULTADO ================= */
+function calc(s){
+  const cnt={B:0,G:0,X:0,P:0}; s.disc.forEach(k=>{if(k)cnt[k]++});
+  const tot=Math.max(1,s.disc.filter(Boolean).length);
+  const rank=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);
+  const vs={}; Object.keys(V).forEach(v=>{
+    const its=ITEMS.filter(i=>i.v===v); vs[v]=its.reduce((a,i)=>a+(s.raio[i.k]||0),0)/its.length;
+  });
+  const vrank=Object.keys(vs).sort((a,b)=>vs[b]-vs[a]);
+  const travas=[...ITEMS].sort((a,b)=>(s.raio[b.k]||0)-(s.raio[a.k]||0)).slice(0,3).filter(i=>(s.raio[i.k]||0)>0);
+  const media=ITEMS.reduce((a,i)=>a+(s.raio[i.k]||0),0)/ITEMS.length;
+  return {cnt,tot,rank,vs,vrank,travas,media};
+}
+function finish(){
+  st.quando=new Date().toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  const list=store('vvf_raiox')||[];
+  list.unshift(JSON.parse(JSON.stringify(st))); store('vvf_raiox',list.slice(0,30));
+  showResult(st);
+}
+function showResult(s){
+  const r=calc(s), p1=PERFIL[r.rank[0]], p2=PERFIL[r.rank[1]];
+  const nome=s.nome||'Você';
+  $('#r-title').innerHTML=`${esc(nome)}, você é <span class="or">${p1.nome}</span>.`;
+  $('#r-hero').innerHTML=`<div class="ic">${p1.ic}</div>
+    <h2 style="margin-top:10px">${p1.nome}</h2>
+    <span class="tag" style="background:${p1.cor}">${p1.l} · ${p1.disc.toUpperCase()}</span>
+    <p>${p1.frase}</p>
+    <p>Instrumento secundário: <b style="color:var(--txt)">${p2.ic} ${p2.nome}</b></p>
+    <div class="box" style="margin-top:16px"><b>💪 Sua força ao falar</b><p>${p1.forca}</p></div>
+    <div class="box"><b>🎯 O que vamos treinar</b><p>${p1.treinar}</p></div>`;
+  $('#r-disc').innerHTML=['B','G','X','P'].map(k=>{
+    const pc=Math.round(r.cnt[k]/r.tot*100);
+    return `<div class="barrow"><span>${PERFIL[k].ic} ${PERFIL[k].nome}</span><div class="track"><i style="background:${PERFIL[k].cor}" data-w="${pc}"></i></div><em>${pc}%</em></div>`;
+  }).join('');
+  $('#r-vs').innerHTML=r.vrank.map(v=>{
+    const sc=r.vs[v], cor=sc>=7?'var(--d)':sc>=4?'var(--i)':'var(--s)';
+    return `<div class="vc"><div class="t">${v}</div><div><b>${V[v].n}</b><small>${V[v].s}</small>
+      <div class="track" style="margin-top:8px;height:8px"><i style="background:${cor}" data-w="${sc*10}"></i></div></div>
+      <div class="sc" style="color:${cor}">${sc.toFixed(1)}</div></div>`;
+  }).join('');
+  $('#r-travas').innerHTML = r.travas.length ? r.travas.map((t,n)=>`<div class="trava"><b>${n+1}. ${t.q} — ${s.raio[t.k]}/10</b>
+      <small>Treino: ${t.tec} · ${t.v}</small></div>`).join('') : '<div class="trava"><b>Nenhuma trava marcada.</b><small>Vamos focar em levar sua fala para o próximo nível.</small></div>';
+  const w=r.vrank.slice(0,3);
+  $('#r-plano').innerHTML = w.map((v,n)=>`<div class="wk"><div class="s">SEMANA ${n+1}</div><b>${v} · ${V[v].n}</b>
+      <small>${ITEMS.filter(i=>i.v===v).map(i=>i.tec).filter((x,j,a)=>a.indexOf(x)===j).join(' · ')}</small></div>`).join('')
+    + `<div class="wk" style="border-color:var(--or)"><div class="s">SEMANA 4</div><b>Palco real</b><small>Missão na vida real + vídeo depois + novo Raio-X</small></div>`;
+  let falas='';
+  if(s.lugares.length||s.travou||s.meta){
+    falas='<div class="kicker">Nas suas palavras</div>';
+    if(s.lugares.length) falas+=`<div class="box"><b>📍 Onde precisa falar</b><p>${s.lugares.map(esc).join(' · ')}</p></div>`;
+    if(s.travou) falas+=`<div class="box"><b>😬 Quando travou</b><p>${esc(s.travou)}</p></div>`;
+    if(s.meta) falas+=`<div class="box"><b>🚀 Meta em 90 dias</b><p>${esc(s.meta)}</p></div>`;
+  }
+  $('#r-falas').innerHTML=falas;
+  $('#mentor').innerHTML=`<div class="kicker">Só para o mentor</div>
+    <h3>${p1.ic} ${esc(nome)} · ${p1.nome} (${p1.l}) + ${p2.nome} (${p2.l})</h3>
+    <dl>
+      <dt>Como falar com ela(e)</dt><dd>${p1.comoFalar}</dd>
+      <dt>Medo de fundo</dt><dd>${p1.medo}</dd>
+      <dt>Como dar aula</dt><dd>${p1.aula}</dd>
+      <dt>Cuidado</dt><dd>${p1.cuidado}</dd>
+      <dt>Secundário</dt><dd>${p2.nome}: ${p2.comoFalar}</dd>
+      <dt>Nota média</dt><dd>${r.media.toFixed(1)}/10 de dificuldade · ${r.media>=6?'começar leve, muita segurança':r.media>=3.5?'ritmo normal':'pode acelerar, foco em performance'}</dd>
+      <dt>Primeira aula</dt><dd>${r.vrank[0]} · ${V[r.vrank[0]].n}. Peça o vídeo "antes" de 1 min: "Quem sou eu".</dd>
+    </dl>`;
+  document.querySelectorAll('.screen').forEach(x=>x.classList.remove('on'));
+  $('#s-res').classList.add('on'); setProg('res'); window.scrollTo({top:0});
+  setTimeout(()=>document.querySelectorAll('#s-res [data-w]').forEach(e=>e.style.width=e.dataset.w+'%'),120);
+  current=s;
+}
+let current=null;
+
+function resultText(s){
+  const r=calc(s), p1=PERFIL[r.rank[0]], p2=PERFIL[r.rank[1]];
+  let t=`🩻 *RAIO-X DA COMUNICAÇÃO*\n👤 ${s.nome||'—'} · ${s.quando||''}\n\n`;
+  t+=`🎵 *Instrumento:* ${p1.ic} ${p1.nome} (${p1.l}) + ${p2.ic} ${p2.nome} (${p2.l})\n`;
+  t+=`Banda: ${['B','G','X','P'].map(k=>PERFIL[k].nome+' '+Math.round(r.cnt[k]/r.tot*100)+'%').join(' · ')}\n\n`;
+  t+=`📊 *5 Vs (0 a 10):*\n${r.vrank.map(v=>`${v} ${V[v].n}: ${r.vs[v].toFixed(1)}`).join('\n')}\n\n`;
+  t+=`🔥 *Maiores travas:*\n${r.travas.map((x,n)=>`${n+1}. ${x.q}: ${s.raio[x.k]}/10`).join('\n')||'—'}\n\n`;
+  t+=`📋 *Todas as notas:*\n${ITEMS.map(i=>`${i.q}: ${s.raio[i.k]}`).join('\n')}\n`;
+  if(s.lugares.length) t+=`\n📍 Onde fala: ${s.lugares.join(', ')}`;
+  if(s.travou) t+=`\n😬 Quando travou: ${s.travou}`;
+  if(s.meta) t+=`\n🚀 Meta 90 dias: ${s.meta}`;
+  return t;
+}
+function sendWhats(){ window.open('https://wa.me/?text='+encodeURIComponent(resultText(current)),'_blank'); }
+function copyRes(){
+  const t=resultText(current);
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Resultado copiado ✓')).catch(()=>{
+    const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('Resultado copiado ✓')}catch(e){}a.remove();
+  });
+}
+function restart(){ location.href=location.pathname; }
+
+/* mentor */
+function toggleLock(){ const b=$('#lockbox'); b.style.display=b.style.display==='none'?'block':'none'; if($('#mentor').classList.contains('on')){$('#mentor').classList.remove('on');b.style.display='none';} }
+function unlock(){
+  if(($('#pin').value||'').trim().toLowerCase()==='5v'){ $('#mentor').classList.add('on'); $('#lockbox').style.display='none'; $('#pin').value=''; }
+  else toast('Código errado');
+}
+document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&document.activeElement&&document.activeElement.id==='pin') unlock(); });
+
+/* resultados salvos neste aparelho */
+function renderSaved(){
+  const list=store('vvf_raiox')||[];
+  if(!list.length){$('#saved').innerHTML='';return;}
+  $('#saved').innerHTML='<div class="group">Resultados salvos neste aparelho</div>'+list.slice(0,8).map((s,n)=>{
+    const r=calc(s), p=PERFIL[r.rank[0]];
+    return `<a href="#" onclick="openSaved(${n});return false"><span>${p.ic} ${esc(s.nome||'Sem nome')}</span><small>${esc(s.quando||'')}</small></a>`;
+  }).join('');
+}
+function openSaved(n){ const s=(store('vvf_raiox')||[])[n]; if(s) showResult(s); }
+
+renderItems(); renderSaved();
+</script>
+</body>
+</html>
