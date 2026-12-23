@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Módulo MATCH</title>
+<style>
+:root{
+  --bg:#0d0d10; --bg2:#17171c; --line:#2a2a32;
+  --txt:#f5efe6; --mut:#9a958d; --or:#ff6b1a; --or2:#ffb347;
+  --d:#ff4d4d; --i:#ffc21a; --s:#3ddc97; --c:#4da3ff;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--txt);
+  font-family:"SF Pro Display",-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;overflow:hidden}
+.deck{position:relative;width:100vw;height:100vh}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;
+  padding:6vh 8vw;text-align:center;opacity:0;pointer-events:none;transform:translateY(24px);
+  transition:opacity .5s ease,transform .5s ease}
+.slide.on{opacity:1;pointer-events:auto;transform:none}
+.slide.left{align-items:flex-start;text-align:left}
+.kicker{font-size:clamp(14px,1.6vw,22px);letter-spacing:.3em;text-transform:uppercase;color:var(--or);font-weight:700;margin-bottom:2.5vh}
+h1{font-size:clamp(44px,8vw,130px);line-height:.95;font-weight:900;letter-spacing:-.03em}
+h2{font-size:clamp(34px,5.2vw,84px);line-height:1;font-weight:900;letter-spacing:-.02em}
+h3{font-size:clamp(20px,2.2vw,34px);font-weight:800}
+.big{font-size:clamp(22px,2.6vw,40px);color:var(--mut);margin-top:3vh;font-weight:500;max-width:22ch;line-height:1.25}
+.or{color:var(--or)}
+.mut{color:var(--mut)}
+.glow{position:absolute;width:60vw;height:60vw;border-radius:50%;background:radial-gradient(circle,rgba(255,107,26,.22),transparent 65%);
+  z-index:-1;filter:blur(10px)}
+.row{display:flex;gap:2vw;margin-top:5vh;flex-wrap:wrap;justify-content:center;width:100%}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:22px;padding:3.2vh 2vw;flex:1;min-width:160px;max-width:330px;text-align:left}
+.card .n{font-size:clamp(34px,4vw,64px);font-weight:900;color:var(--or);line-height:1}
+.card p{color:var(--mut);font-size:clamp(14px,1.4vw,21px);margin-top:1.2vh;line-height:1.35}
+.steps{display:flex;align-items:center;gap:1.5vw;margin-top:6vh;flex-wrap:wrap;justify-content:center}
+.step{background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:2.2vh 2.6vw;font-size:clamp(18px,2.2vw,34px);font-weight:800}
+.step.hot{background:var(--or);border-color:var(--or);color:#160a02}
+.arrow{color:var(--or);font-size:clamp(22px,2.4vw,40px);font-weight:900}
+/* jornada */
+.road{display:flex;align-items:flex-end;gap:1.4vw;margin-top:6vh;width:100%;justify-content:center}
+.stair{flex:1;max-width:240px;background:var(--bg2);border:1px solid var(--line);border-radius:18px 18px 6px 6px;padding:2.4vh 1.2vw;text-align:left;
+  opacity:0;transform:translateY(20px);transition:all .5s ease}
+.on .stair{opacity:1;transform:none}
+.stair .e{font-size:clamp(28px,3vw,48px)}
+.stair b{display:block;font-size:clamp(15px,1.6vw,24px);margin-top:1vh}
+.stair span{color:var(--mut);font-size:clamp(12px,1.1vw,17px)}
+.stair.last{background:var(--or);border-color:var(--or);color:#160a02}
+.stair.last span{color:#3a1a05}
+/* numeros */
+.nums{display:flex;gap:4vw;margin-top:5vh;flex-wrap:wrap;justify-content:center}
+.num b{display:block;font-size:clamp(56px,9vw,150px);font-weight:900;line-height:.9;color:var(--or);letter-spacing:-.04em}
+.num span{font-size:clamp(15px,1.6vw,24px);color:var(--mut);font-weight:600}
+/* mentores */
+.chips{display:flex;flex-wrap:wrap;gap:1.2vh 1vw;justify-content:center;margin-top:5vh;max-width:1200px}
+.chip{border:1px solid var(--line);background:var(--bg2);border-radius:999px;padding:1.4vh 1.6vw;font-size:clamp(15px,1.7vw,26px);font-weight:700}
+/* 5v */
+.vs{display:grid;grid-template-columns:repeat(5,1fr);gap:1vw;margin-top:5vh;width:100%;max-width:1400px}
+.v{background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:3vh 1.2vw;text-align:left;position:relative;overflow:hidden}
+.v .t{font-size:clamp(30px,3.4vw,56px);font-weight:900;color:var(--or)}
+.v b{display:block;font-size:clamp(15px,1.5vw,23px);line-height:1.15;margin-top:1vh}
+.v span{display:block;color:var(--mut);font-size:clamp(12px,1.05vw,16px);margin-top:1.4vh}
+/* banda */
+.band{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2vw;margin-top:5vh;width:100%;max-width:1300px}
+.inst{border-radius:22px;padding:3.4vh 1.4vw;text-align:left;background:var(--bg2);border-top:6px solid}
+.inst .ic{font-size:clamp(36px,4vw,64px)}
+.inst b{display:block;font-size:clamp(20px,2.2vw,34px);margin-top:1vh}
+.inst .l{font-weight:900;font-size:clamp(13px,1.1vw,16px);letter-spacing:.15em}
+.inst span{display:block;color:var(--mut);font-size:clamp(13px,1.2vw,18px);margin-top:1vh;line-height:1.3}
+/* perguntas */
+.qs{list-style:none;margin-top:4vh;display:flex;flex-direction:column;gap:2vh;max-width:1100px;width:100%}
+.qs li{display:flex;gap:1.4vw;align-items:center;font-size:clamp(20px,2.4vw,38px);font-weight:700;text-align:left}
+.qs li i{font-style:normal;flex:none;width:clamp(40px,3.6vw,60px);height:clamp(40px,3.6vw,60px);border-radius:50%;background:var(--or);color:#160a02;
+  display:grid;place-items:center;font-weight:900;font-size:clamp(16px,1.6vw,26px)}
+/* preco */
+.price{font-size:clamp(70px,11vw,180px);font-weight:900;letter-spacing:-.05em;line-height:1}
+.price small{font-size:.28em;color:var(--mut);letter-spacing:0;font-weight:700}
+.btn{display:inline-block;margin-top:5vh;background:var(--or);color:#160a02;text-decoration:none;font-weight:900;
+  font-size:clamp(20px,2.4vw,36px);padding:2.4vh 3.4vw;border-radius:999px;box-shadow:0 10px 40px rgba(255,107,26,.35)}
+.btn:hover{transform:translateY(-2px)}
+/* weeks */
+.weeks{display:grid;grid-template-columns:repeat(4,1fr);gap:1.2vw;margin-top:5vh;width:100%;max-width:1300px}
+.wk{background:var(--bg2);border:1px solid var(--line);border-radius:20px;padding:3vh 1.4vw;text-align:left}
+.wk .s{color:var(--or);font-weight:900;font-size:clamp(13px,1.1vw,17px);letter-spacing:.2em}
+.wk b{display:block;font-size:clamp(18px,2vw,30px);margin-top:1vh;line-height:1.15}
+.wk span{display:block;color:var(--mut);font-size:clamp(13px,1.2vw,18px);margin-top:1vh}
+/* UI */
+.bar{position:fixed;left:0;bottom:0;height:5px;background:var(--or);transition:width .4s ease;z-index:5}
+.count{position:fixed;right:24px;bottom:18px;color:var(--mut);font-size:14px;font-weight:700;letter-spacing:.1em;z-index:5}
+.brand{position:fixed;left:24px;bottom:18px;color:var(--mut);font-size:14px;font-weight:800;letter-spacing:.12em;z-index:5}
+.notes{position:fixed;left:50%;transform:translateX(-50%);bottom:40px;max-width:900px;width:90vw;background:#000c;border:1px solid var(--or);
+  color:#fff;border-radius:14px;padding:14px 18px;font-size:16px;line-height:1.4;display:none;z-index:6;text-align:left}
+body.shownotes .notes{display:block}
+.help{position:fixed;top:16px;right:20px;color:#55525a;font-size:12px;z-index:5}
+@media (max-width:800px){.vs{grid-template-columns:repeat(2,1fr)}.band,.weeks{grid-template-columns:repeat(2,1fr)}.road{flex-wrap:wrap}}
+
+/* modulo match */
+.glow{width:min(60vw,85vh);height:min(60vw,85vh)}
+.slide{overflow-y:auto;justify-content:safe center}
+.count{right:auto;left:24px;bottom:auto;top:16px}
+.track5{display:flex;gap:.6vw;margin-bottom:3vh}
+.track5 i{font-style:normal;font-weight:900;font-size:clamp(18px,2vw,30px);width:2em;height:2em;border-radius:14px;display:grid;place-items:center;background:var(--bg2);border:1px solid var(--line);color:var(--mut)}
+.track5 i.on{background:var(--or);border-color:var(--or);color:#160a02}
+.letter{font-size:clamp(110px,24vh,270px);font-weight:900;line-height:.85;color:var(--or);letter-spacing:-.05em}
+.en{color:var(--mut);font-size:clamp(14px,1.4vw,21px);margin-top:1.6vh;font-style:italic}
+.match{display:grid;grid-template-columns:repeat(5,1fr);gap:1vw;margin-top:5vh;width:100%;max-width:1400px}
+.p6{display:grid;grid-template-columns:repeat(3,1fr);gap:1.2vw;margin-top:4vh;width:100%;max-width:1250px}
+.p6 .v b{font-size:clamp(18px,2vw,31px)}.p6 .v span{font-size:clamp(15px,1.35vw,21px);line-height:1.3}
+.p6 .v.s{background:var(--or);border-color:var(--or);color:#160a02}.p6 .v.s .t,.p6 .v.s span{color:#160a02}
+.chat{display:flex;flex-direction:column;gap:1.6vh;width:100%;max-width:1050px;margin-top:4vh}
+.b{max-width:80%;padding:2vh 1.8vw;border-radius:24px;font-size:clamp(18px,2vw,31px);font-weight:600;line-height:1.3;text-align:left;background:var(--bg2);border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:6px}
+.b.me{align-self:flex-end;background:var(--or);border-color:var(--or);color:#160a02;border-radius:24px 24px 6px 24px}
+.b small{display:block;font-size:.6em;font-weight:800;opacity:.75;margin-bottom:.3em}
+.chat.full{gap:1vh;margin-top:2.5vh}.chat.full .b{font-size:clamp(15px,1.45vw,22px);padding:1.3vh 1.3vw}
+.chip.hot{background:var(--or);border-color:var(--or);color:#160a02}
+.form{display:grid;gap:1.1vh;width:100%;max-width:1000px;margin-top:3vh}
+.form label{display:grid;grid-template-columns:2.2em 1fr;gap:14px;align-items:center;font-weight:900;font-size:clamp(22px,2.3vw,36px);color:var(--or)}
+.form input{width:100%;background:var(--bg2);border:1px solid var(--line);color:var(--txt);border-radius:14px;padding:1.5vh 16px;font:600 clamp(16px,1.4vw,21px) inherit;font-family:inherit}
+.form input:focus{outline:2px solid var(--or)}.form input::placeholder{color:var(--mut)}
+button.btn{border:0;cursor:pointer;font-family:inherit;margin-top:3vh}
+@media(max-width:800px){.help{display:none}.match{grid-template-columns:1fr;gap:8px;margin-top:3vh}.match .v{padding:10px 14px;display:grid;grid-template-columns:44px 1fr;column-gap:8px}.match .v b{margin:0}.match .v span{grid-column:2;margin-top:2px}.p6{grid-template-columns:1fr 1fr}.b{max-width:92%;padding:12px 14px}.slide{padding:60px 18px 70px}.row .card{min-width:100%;padding:16px}}
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+<section class="slide" data-n="Pergunte: com quem você convive e quase não conversa? Guarde o nome, vamos usar no treino.">
+<div class="glow"></div><div class="kicker">Módulo · Conexão</div><h1>MA<span class="or">TCH</span></h1><p class="big">Como criar conexão com qualquer pessoa.</p>
+</section>
+<section class="slide" data-n="Este é o erro: procurar gosto igual em linha reta. Gosta? Não gosta? Acabou.">
+<div class="kicker">O erro</div><h2>“Não temos nada<br><span class="or">em comum.”</span></h2><div class="chat"><div class="b">Eu amo correr.</div><div class="b me">Eu odeio correr.</div></div><p class="big">Fim da conversa.</p>
+</section>
+<section class="slide" data-n="Pergunte antes de mostrar: o que correr pode significar para alguém? Você não corre, mas também busca paz.">
+<div class="kicker">A virada</div><h2>Correr nunca é<br><span class="or">só correr.</span></h2><div class="chips"><div class="chip">🌅 Silêncio</div><div class="chip">💪 Superação</div><div class="chip">🧘 Paz</div><div class="chip">🌳 Natureza</div><div class="chip">⏰ Tempo só meu</div></div><p class="big">Isso é o eco.</p>
+</section>
+<section class="slide" data-n="Visão geral, sem explicar tudo. Agora vamos letra por letra.">
+<div class="kicker">O método</div><h2>5 letras, <span class="or">1 conexão</span></h2><div class="match"><div class="v"><div class="t">M</div><b>Mostre algo seu</b><span>comece você</span></div><div class="v"><div class="t">A</div><b>Abra boas áreas</b><span>os 5 Ps e 1 sonho</span></div><div class="v"><div class="t">T</div><b>Traduza o eco</b><span>o que está por trás</span></div><div class="v"><div class="t">C</div><b>Clarifique o eco</b><span>vá mais fundo</span></div><div class="v"><div class="t">H</div><b>Hora do match</b><span>fale em voz alta</span></div></div>
+</section>
+<section class="slide" data-n="Conte a cena. A mesma conversa vai seguir em todas as letras.">
+<div class="kicker">A cena</div><h2>Almoço com a <span class="or">Carla.</span></h2><div class="steps"><div class="step">🏢 Mesmo trabalho</div><div class="step">📅 3 anos</div><div class="step hot">🤐 Zero conversa</div></div>
+</section>
+<section class="slide" data-n="É como no tênis: alguém precisa sacar primeiro. Se você for raso, a pessoa fica rasa. Se for mais fundo, ela vai junto.">
+<div class="track5"><i class="on">M</i><i class="">A</i><i class="">T</i><i class="">C</i><i class="">H</i></div><div class="letter">M</div><h2 style="margin-top:2vh">Mostre algo seu</h2><p class="en">Make an offer</p><p class="big" style="max-width:30ch">Antes de perguntar, dê algo de você.</p>
+</section>
+<section class="slide" data-n="Peça para ela criar a própria frase M agora, em voz alta.">
+<div class="track5"><i class="on">M</i><i class="">A</i><i class="">T</i><i class="">C</i><i class="">H</i></div><h2>Você <span class="or">começa.</span></h2><div class="chat"><div class="b me"><small>VOCÊ</small>Sabia que eu cozinho todo domingo? É a hora em que minha cabeça desliga.</div></div><p class="big">Pequeno e verdadeiro.</p>
+</section>
+<section class="slide" data-n="Aqui entra a técnica dos 5 Ps: 5 presentes e 1 sonho. Próximo slide.">
+<div class="track5"><i class="">M</i><i class="on">A</i><i class="">T</i><i class="">C</i><i class="">H</i></div><div class="letter">A</div><h2 style="margin-top:2vh">Abra boas áreas</h2><p class="en">Ask across high-yielding areas</p><p class="big" style="max-width:30ch">Pergunte onde a pessoa tem história para contar.</p>
+</section>
+<section class="slide" data-n="Não é entrevista nem checklist. Escolha só a área que mais combina com a conversa.">
+<div class="kicker">Técnica dos 5 Ps</div><h2>5 presentes e <span class="or">1 sonho</span></h2><div class="p6"><div class="v "><div class="t">P1</div><b>Passado</b><span>infância e memórias</span></div><div class="v "><div class="t">P2</div><b>Particularidades</b><span>rotina e hábitos</span></div><div class="v "><div class="t">P3</div><b>Preferências</b><span>o que ama ou odeia</span></div><div class="v "><div class="t">P4</div><b>Pequenas manias</b><span>o que irrita à toa</span></div><div class="v "><div class="t">P5</div><b>Possibilidades</b><span>o que quer explorar</span></div><div class="v s"><div class="t">S</div><b>Sonhos</b><span>o que quer realizar um dia</span></div></div>
+</section>
+<section class="slide" data-n="Sorteie um P e peça para ela te fazer a pergunta. Depois troquem.">
+<div class="kicker">Perguntas prontas</div><h2>Escolha <span class="or">uma.</span></h2><div class="p6"><div class="v "><div class="t">P1</div><b style="font-size:clamp(16px,1.6vw,25px);line-height:1.25">O que você queria ser quando criança?</b></div><div class="v "><div class="t">P2</div><b style="font-size:clamp(16px,1.6vw,25px);line-height:1.25">Qual parte do seu dia é sagrada?</b></div><div class="v "><div class="t">P3</div><b style="font-size:clamp(16px,1.6vw,25px);line-height:1.25">O que todo mundo ama e você não suporta?</b></div><div class="v "><div class="t">P4</div><b style="font-size:clamp(16px,1.6vw,25px);line-height:1.25">Que coisinha te tira do sério?</b></div><div class="v "><div class="t">P5</div><b style="font-size:clamp(16px,1.6vw,25px);line-height:1.25">O que você quer aprender ainda este ano?</b></div><div class="v s"><div class="t">S</div><b style="font-size:clamp(16px,1.6vw,25px);line-height:1.25">Qual sonho você quase não conta?</b></div></div>
+</section>
+<section class="slide" data-n="Aqui usamos o P2, Particularidades. Combinou com a frase do domingo.">
+<div class="track5"><i class="">M</i><i class="on">A</i><i class="">T</i><i class="">C</i><i class="">H</i></div><h2>Usando o <span class="or">P2</span></h2><div class="chat"><div class="b me"><small>VOCÊ</small>E você, qual parte do seu dia é sagrada?</div><div class="b"><small>CARLA</small>Correr. Seis da manhã, antes de todo mundo acordar.</div></div>
+</section>
+<section class="slide" data-n="A pessoa fala do fato. Você escuta o que está por trás dele.">
+<div class="track5"><i class="">M</i><i class="">A</i><i class="on">T</i><i class="">C</i><i class="">H</i></div><div class="letter">T</div><h2 style="margin-top:2vh">Traduza o eco</h2><p class="en">Track the echo</p><p class="big" style="max-width:30ch">Escute o que a história significa.</p>
+</section>
+<section class="slide" data-n="Três perguntas para fazer em silêncio, na sua cabeça, enquanto a pessoa fala.">
+<div class="track5"><i class="">M</i><i class="">A</i><i class="on">T</i><i class="">C</i><i class="">H</i></div><h2>Escute <span class="or">3 coisas</span></h2><div class="row"><div class="card"><div class="n">❤️</div><h3 style="margin-top:1.4vh">Emoção</h3><p>O que ela sente?</p></div><div class="card"><div class="n">💎</div><h3 style="margin-top:1.4vh">Valor</h3><p>O que importa para ela?</p></div><div class="card"><div class="n">🔥</div><h3 style="margin-top:1.4vh">Motivação</h3><p>Por que ela faz isso?</p></div></div>
+</section>
+<section class="slide" data-n="Troque a pergunta: em vez de “eu corro?”, pense “eu já busquei paz?”. Quase sempre a resposta é sim.">
+<div class="track5"><i class="">M</i><i class="">A</i><i class="on">T</i><i class="">C</i><i class="">H</i></div><h2>Qual é o <span class="or">eco?</span></h2><div class="chat"><div class="b"><small>CARLA</small>Correr. Seis da manhã, antes de todo mundo acordar.</div></div><div class="chips"><div class="chip">Disciplina</div><div class="chip hot">Paz</div><div class="chip hot">Tempo só dela</div><div class="chip">Liberdade</div></div>
+</section>
+<section class="slide" data-n="A maioria para em “ah, eu também”. A mágica está no detalhe.">
+<div class="track5"><i class="">M</i><i class="">A</i><i class="">T</i><i class="on">C</i><i class="">H</i></div><div class="letter">C</div><h2 style="margin-top:2vh">Clarifique o eco</h2><p class="en">Clarify the echo</p><p class="big" style="max-width:30ch">Ouviu o eco? Pergunte mais uma camada.</p>
+</section>
+<section class="slide" data-n="Eco é palpite. A pergunta confirma se você entendeu certo.">
+<div class="track5"><i class="">M</i><i class="">A</i><i class="">T</i><i class="on">C</i><i class="">H</i></div><h2>Uma camada <span class="or">a mais</span></h2><div class="chat"><div class="b me"><small>VOCÊ</small>O que essa hora sozinha te dá, que o resto do dia não dá?</div><div class="b"><small>CARLA</small>Paz. É o único momento em que ninguém precisa de mim.</div></div>
+</section>
+<section class="slide" data-n="Se você só pensar, a pessoa não sabe que houve conexão. Fale.">
+<div class="track5"><i class="">M</i><i class="">A</i><i class="">T</i><i class="">C</i><i class="on">H</i></div><div class="letter">H</div><h2 style="margin-top:2vh">Hora do match</h2><p class="en">Highlight the match out loud</p><p class="big" style="max-width:30ch">Diga em voz alta o que vocês têm em comum.</p>
+</section>
+<section class="slide" data-n="Experiências diferentes, sentimento igual. Cuidado para não roubar a história da pessoa.">
+<div class="track5"><i class="">M</i><i class="">A</i><i class="">T</i><i class="">C</i><i class="on">H</i></div><h2>Diferentes. <span class="or">Iguais.</span></h2><div class="chat"><div class="b me"><small>VOCÊ</small>Que doido: eu nunca corri, mas é isso que eu sinto na cozinha. A gente busca a mesma paz!</div></div>
+</section>
+<section class="slide" data-n="Leiam juntos: ela faz Você, você faz a Carla. Depois invertam.">
+<div class="kicker">A conversa inteira</div><div class="chat full"><div class="b me"><small>VOCÊ</small><b class=x>M</b> · Sabia que eu cozinho todo domingo? É a hora em que minha cabeça desliga.</div><div class="b me"><small>VOCÊ</small><b class=x>A</b> · E você, qual parte do seu dia é sagrada?</div><div class="b"><small>CARLA</small>Correr. Seis da manhã, antes de todo mundo acordar.</div><div class="b me"><small>VOCÊ</small><b class=x>T + C</b> · O que essa hora sozinha te dá, que o resto do dia não dá?</div><div class="b"><small>CARLA</small>Paz. É o único momento em que ninguém precisa de mim.</div><div class="b me"><small>VOCÊ</small><b class=x>H</b> · Que doido: eu nunca corri, mas é isso que eu sinto na cozinha. A gente busca a mesma paz!</div></div>
+</section>
+<section class="slide" data-n="Faça letra por letra com ela. T e H são um palpite: a pessoa real pode responder outra coisa.">
+<div class="kicker">Agora é você</div><h2>Monte o seu <span class="or">MATCH</span></h2><div class="form" id="form"><label>👤<input data-l="Pessoa" placeholder="Com quem você quase não conversa?" aria-label="Com quem você quase não conversa?" autocomplete="off"></label><label>M<input data-l="M" placeholder="O que você vai contar de você?" aria-label="O que você vai contar de você?" autocomplete="off"></label><label>A<input data-l="A" placeholder="Qual pergunta? Escolha um P ou o sonho" aria-label="Qual pergunta? Escolha um P ou o sonho" autocomplete="off"></label><label>T<input data-l="T" placeholder="Que eco pode aparecer?" aria-label="Que eco pode aparecer?" autocomplete="off"></label><label>C<input data-l="C" placeholder="Como você vai mais fundo?" aria-label="Como você vai mais fundo?" autocomplete="off"></label><label>H<input data-l="H" placeholder="O que vocês podem ter em comum?" aria-label="O que vocês podem ter em comum?" autocomplete="off"></label></div><button class="btn" id="send">💬 Mandar no WhatsApp</button>
+</section>
+<section class="slide" data-n="Combine o dia. Peça um áudio contando qual eco ela encontrou.">
+<div class="glow"></div><div class="kicker">Missão da semana</div><h2>1 pessoa. <span class="or">1 MATCH.</span></h2><div class="steps"><div class="step">🗣️ Converse</div><div class="arrow">→</div><div class="step">👂 Ache o eco</div><div class="arrow">→</div><div class="step hot">🎙️ Me mande um áudio</div></div>
+</section>
+<section class="slide" data-n="Dê o crédito com orgulho: o método é do Vinh, a adaptação em português é sua.">
+<div class="kicker">Inspiração</div><h2>Vinh <span class="or">Giang</span></h2><p class="big" style="max-width:34ch">Criador do método MATCH e das áreas de perguntas. Adaptação em português: Vinicius Vieira.</p><a class="btn" href="https://youtu.be/LQaEv6P4ooM" target="_blank" rel="noopener">▶️ Ver o vídeo original</a>
+</section>
+</div>
+<div class="notes" id="notes"></div>
+<div class="brand">VINICIUS VIEIRA FALA</div>
+<div class="count" id="count"></div>
+<div class="bar" id="bar"></div>
+<div class="help">← → passar · F tela cheia · N notas</div>
+<script>
+const slides=[...document.querySelectorAll('.slide')];
+let i=0;
+try{const h=parseInt(location.hash.slice(1));if(h>0&&h<=slides.length)i=h-1}catch(e){}
+function show(n){
+  i=Math.max(0,Math.min(slides.length-1,n));
+  slides.forEach((s,k)=>s.classList.toggle('on',k===i));
+  document.getElementById('count').textContent=(i+1)+' / '+slides.length;
+  document.getElementById('bar').style.width=((i+1)/slides.length*100)+'%';
+  document.getElementById('notes').textContent='📝 '+(slides[i].dataset.n||'');
+  history.replaceState(null,'','#'+(i+1));
+}
+document.addEventListener('keydown',e=>{
+  if(e.target.closest('input,button,a')||e.metaKey||e.ctrlKey)return;
+  if(['ArrowRight','ArrowDown',' ','PageDown','Enter'].includes(e.key)){e.preventDefault();show(i+1)}
+  else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(e.key)){e.preventDefault();show(i-1)}
+  else if(e.key==='Home')show(0);
+  else if(e.key==='End')show(slides.length-1);
+  else if(e.key.toLowerCase()==='f'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+  else if(e.key.toLowerCase()==='n'){document.body.classList.toggle('shownotes')}
+});
+document.getElementById('deck').addEventListener('click',e=>{
+  if(e.target.closest('a,input,label,button'))return;
+  e.clientX>innerWidth/3?show(i+1):show(i-1);
+});
+window.addEventListener('hashchange',()=>{const h=parseInt(location.hash.slice(1));if(h>0&&h-1!==i)show(h-1)});
+show(i);
+
+document.getElementById('send').addEventListener('click',()=>{
+  const t='🔗 *MEU MATCH*\n'+[...document.querySelectorAll('#form input')].map(x=>'*'+x.dataset.l+':* '+(x.value.trim()||'—')).join('\n');
+  window.open('https://wa.me/?text='+encodeURIComponent(t),'_blank');
+});
+</script>
+</body>
+</html>
